@@ -1,0 +1,36 @@
+﻿@model Projekt_Datenbanken.Models.Fahrzeug
+
+@{
+    ViewData["Title"] = "Fahrzeug bearbeiten";
+}
+
+<div class="container mt-4">
+    <h2>Fahrzeug bearbeiten</h2>
+    <hr />
+    <form asp-action="Edit" class="mt-4" style="max-width: 500px;">
+
+        <input type="hidden" asp-for="IdFahrzeug" />
+
+        <div class="mb-3">
+            <label asp-for="Modell" class="form-label fw-bold">Modell</label>
+            <input asp-for="Modell" class="form-control" required />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Kilometerstand" class="form-label fw-bold">Kilometerstand</label>
+            <input asp-for="Kilometerstand" class="form-control" type="number" required />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Preis" class="form-label fw-bold">Preis (€)</label>
+            <input asp-for="Preis" class="form-control" type="number" step="0.01" required />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label fw-bold">Status</label>
+            <input asp-for="Status" class="form-control" required />
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Änderungen speichern</button>
+            <a asp-action="Index" class="btn btn-secondary">Abbrechen</a>
+        </div>
+    </form>
+</div>

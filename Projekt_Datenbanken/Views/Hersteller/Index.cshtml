@@ -1,0 +1,138 @@
+@model IEnumerable<Projekt_Datenbanken.Models.Hersteller>
+@{ ViewData["Title"] = "Hersteller"; }
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-building me-2 text-secondary"></i>Hersteller</h1>
+        <p>Fahrzeughersteller und Marken verwalten</p>
+    </div>
+    <button class="btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-lg"></i> Neuer Hersteller
+    </button>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <span class="table-card-title">@Model.Count() Hersteller</span>
+        <form method="get" asp-action="Index" class="search-form">
+            <input type="text" name="searchString" class="form-control" placeholder="Name oder Land suchen…" />
+            <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Herkunftsland</th>
+                    <th>Fahrzeuge</th>
+                    <th class="text-end">Aktionen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-building"></i>Keine Hersteller vorhanden</div></td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted">#@item.IdHersteller</td>
+                        <td class="fw-semibold">@item.Name</td>
+                        <td>@(item.Land ?? "—")</td>
+                        <td><span class="badge-count">@item.Fahrzeugs.Count Fzg.</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#editModal-@item.IdHersteller"><i class="bi bi-pencil"></i></button>
+                                <button class="btn-icon btn-del" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.IdHersteller"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="editModal-@item.IdHersteller" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form asp-action="Edit" asp-route-id="@item.IdHersteller" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="IdHersteller" value="@item.IdHersteller" />
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Hersteller bearbeiten</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <label class="form-label">Name</label>
+                                                <input type="text" name="Name" class="form-control" value="@item.Name" required />
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Herkunftsland</label>
+                                                <input type="text" name="Land" class="form-control" value="@item.Land" placeholder="z.B. Deutschland" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-success btn-sm">Speichern</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="deleteModal-@item.IdHersteller" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <form asp-action="Delete" asp-route-id="@item.IdHersteller" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <div class="modal-header border-0">
+                                        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Löschen?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body pt-0">
+                                        <p class="mb-0">Hersteller <strong>@item.Name</strong> wirklich löschen?</p>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-danger btn-sm">Löschen</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-building-add me-2"></i>Neuen Hersteller anlegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="Name" class="form-control" placeholder="z.B. BMW" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Herkunftsland</label>
+                            <input type="text" name="Land" class="form-control" placeholder="z.B. Deutschland" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-success btn-sm">Anlegen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

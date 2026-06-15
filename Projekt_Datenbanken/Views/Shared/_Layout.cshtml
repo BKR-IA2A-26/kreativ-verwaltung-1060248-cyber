@@ -1,49 +1,110 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="de">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Projekt_Datenbanken</title>
+    <title>@ViewData["Title"] — AutoHaus CRM</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Projekt_Datenbanken.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Projekt_Datenbanken</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<div class="app-wrapper">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+            <div class="sidebar-brand-icon"><i class="bi bi-car-front-fill"></i></div>
+            <div>
+                <div class="sidebar-brand-text">AutoHaus CRM</div>
+                <div class="sidebar-brand-sub">Verwaltungssystem</div>
             </div>
+        </a>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-section-label">Übersicht</li>
+                <li>
+                    <a asp-controller="Home" asp-action="Index" class="nav-link @(ctrl == "Home" ? "active" : "")">
+                        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="nav-section-label">Stammdaten</li>
+                <li>
+                    <a asp-controller="Fahrzeuge" asp-action="Index" class="nav-link @(ctrl == "Fahrzeuge" ? "active" : "")">
+                        <i class="bi bi-car-front"></i><span>Fahrzeuge</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Kunden" asp-action="Index" class="nav-link @(ctrl == "Kunden" ? "active" : "")">
+                        <i class="bi bi-people"></i><span>Kunden</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Mitarbeiter" asp-action="Index" class="nav-link @(ctrl == "Mitarbeiter" ? "active" : "")">
+                        <i class="bi bi-person-badge"></i><span>Mitarbeiter</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Hersteller" asp-action="Index" class="nav-link @(ctrl == "Hersteller" ? "active" : "")">
+                        <i class="bi bi-building"></i><span>Hersteller</span>
+                    </a>
+                </li>
+
+                <li class="nav-section-label">Vorgänge</li>
+                <li>
+                    <a asp-controller="Kaufvertraege" asp-action="Index" class="nav-link @(ctrl == "Kaufvertraege" ? "active" : "")">
+                        <i class="bi bi-file-earmark-text"></i><span>Kaufverträge</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Probefahrten" asp-action="Index" class="nav-link @(ctrl == "Probefahrten" ? "active" : "")">
+                        <i class="bi bi-signpost-split"></i><span>Probefahrten</span>
+                    </a>
+                </li>
+            </ul>
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+        <div class="sidebar-footer">
+            <i class="bi bi-circle-fill text-success me-1 sidebar-status-dot"></i>
+            System aktiv &nbsp;·&nbsp; AutoHaus CRM
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <div class="main-content">
+
+        <header class="topbar">
+            <button class="btn-icon me-2 d-lg-none" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
+            <span class="topbar-title">@ViewData["Title"]</span>
+            <span class="topbar-pill d-none d-md-inline"><i class="bi bi-calendar3 me-1"></i>@DateTime.Now.ToString("dd. MMMM yyyy")</span>
+        </header>
+
+        <main class="page-content">
             @RenderBody()
         </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Projekt_Datenbanken - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+        <footer class="page-footer">
+            <span>&copy; @DateTime.Now.Year AutoHaus CRM &mdash; Datenbankprojekt</span>
+            <span>ASP.NET Core 8 &nbsp;·&nbsp; MySQL</span>
+        </footer>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+    });
+</script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

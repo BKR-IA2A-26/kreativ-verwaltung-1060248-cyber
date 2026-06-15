@@ -1,8 +1,187 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using Projekt_Datenbanken.Models
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- KPI CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a class="kpi-card" asp-controller="Fahrzeuge" asp-action="Index">
+            <div class="kpi-icon kpi-green"><i class="bi bi-car-front"></i></div>
+            <div>
+                <div class="kpi-value">@ViewBag.AnzahlFahrzeuge</div>
+                <div class="kpi-label">Fahrzeuge gesamt</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="kpi-card" asp-controller="Kunden" asp-action="Index">
+            <div class="kpi-icon kpi-blue"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="kpi-value">@ViewBag.AnzahlKunden</div>
+                <div class="kpi-label">Kunden</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="kpi-card" asp-controller="Mitarbeiter" asp-action="Index">
+            <div class="kpi-icon kpi-teal"><i class="bi bi-person-badge"></i></div>
+            <div>
+                <div class="kpi-value">@ViewBag.AnzahlMitarbeiter</div>
+                <div class="kpi-label">Mitarbeiter</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="kpi-card" asp-controller="Hersteller" asp-action="Index">
+            <div class="kpi-icon kpi-purple"><i class="bi bi-building"></i></div>
+            <div>
+                <div class="kpi-value">@ViewBag.AnzahlHersteller</div>
+                <div class="kpi-label">Hersteller</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="kpi-card" asp-controller="Kaufvertraege" asp-action="Index">
+            <div class="kpi-icon kpi-orange"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <div class="kpi-value">@ViewBag.AnzahlVertraege</div>
+                <div class="kpi-label">Kaufverträge</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="kpi-card" asp-controller="Probefahrten" asp-action="Index">
+            <div class="kpi-icon kpi-purple"><i class="bi bi-signpost-split"></i></div>
+            <div>
+                <div class="kpi-value">@ViewBag.AnzahlProbefahrten</div>
+                <div class="kpi-label">Probefahrten</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-static">
+            <div class="kpi-icon kpi-green"><i class="bi bi-currency-euro"></i></div>
+            <div>
+                <div class="kpi-value">@(((decimal)ViewBag.UmsatzGesamt).ToString("N0")) €</div>
+                <div class="kpi-label">Gesamtumsatz</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-static">
+            <div class="kpi-icon kpi-teal"><i class="bi bi-calendar-month"></i></div>
+            <div>
+                <div class="kpi-value">@(((decimal)ViewBag.UmsatzMonat).ToString("N0")) €</div>
+                <div class="kpi-label">Umsatz diesen Monat</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STATUS + RECENT TABLES -->
+<div class="row g-3">
+    <!-- Verfügbarkeit -->
+    <div class="col-lg-4">
+        <div class="table-card h-100">
+            <div class="table-card-header">
+                <span class="table-card-title"><i class="bi bi-bar-chart-fill me-2 text-success"></i>Fahrzeugstatus</span>
+            </div>
+            <div class="p-3">
+                @{
+                    int gesamt      = (int)ViewBag.AnzahlFahrzeuge;
+                    int verfügbar   = (int)ViewBag.VerfügbareFahrzeuge;
+                    int reserviert  = (int)ViewBag.ReservierteFahrzeuge;
+                    int verkauft    = (int)ViewBag.VerkaufteFahrzeuge;
+                    int pctV  = gesamt > 0 ? (int)Math.Round((double)verfügbar  / gesamt * 100) : 0;
+                    int pctR  = gesamt > 0 ? (int)Math.Round((double)reserviert / gesamt * 100) : 0;
+                    int pctS  = gesamt > 0 ? (int)Math.Round((double)verkauft   / gesamt * 100) : 0;
+                }
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="dash-stat-label">Verfügbar</span>
+                    <span class="badge-status badge-verfügbar">@verfügbar</span>
+                </div>
+                <div class="progress dash-progress mb-3">
+                    <div class="progress-bar bg-success" style="width:@pctV%"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="dash-stat-label">Reserviert</span>
+                    <span class="badge-status badge-reserviert">@reserviert</span>
+                </div>
+                <div class="progress dash-progress mb-3">
+                    <div class="progress-bar bg-warning" style="width:@pctR%"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="dash-stat-label">Verkauft</span>
+                    <span class="badge-status badge-verkauft">@verkauft</span>
+                </div>
+                <div class="progress dash-progress mb-3">
+                    <div class="progress-bar bg-danger" style="width:@pctS%"></div>
+                </div>
+                <div class="mt-3 pt-3 dash-sep">
+                    <a asp-controller="Fahrzeuge" asp-action="Index" class="btn-add w-100 justify-content-center">
+                        <i class="bi bi-arrow-right-circle"></i> Alle Fahrzeuge
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Letzte Kaufverträge -->
+    <div class="col-lg-4">
+        <div class="table-card h-100">
+            <div class="table-card-header">
+                <span class="table-card-title"><i class="bi bi-file-earmark-check me-2 text-warning"></i>Letzte Kaufverträge</span>
+            </div>
+            @if (ViewBag.LetzteVertraege != null && ((IEnumerable<Kaufvertrag>)ViewBag.LetzteVertraege).Any())
+            {
+                <div class="p-3">
+                    @foreach (Kaufvertrag v in (IEnumerable<Kaufvertrag>)ViewBag.LetzteVertraege)
+                    {
+                        <div class="activity-row">
+                            <div class="activity-dot"></div>
+                            <div class="activity-body">
+                                <div class="activity-title">@v.IdKundeNavigation.Vorname @v.IdKundeNavigation.Nachname</div>
+                                <div class="activity-meta">@v.IdFahrzeugNavigation.Marke @v.IdFahrzeugNavigation.Modell &nbsp;·&nbsp; @v.Endpreis.ToString("N0") €</div>
+                            </div>
+                            <div class="activity-date">@v.Kaufdatum.ToString("dd.MM.yy")</div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state"><i class="bi bi-file-earmark"></i>Keine Verträge vorhanden</div>
+            }
+        </div>
+    </div>
+
+    <!-- Letzte Probefahrten -->
+    <div class="col-lg-4">
+        <div class="table-card h-100">
+            <div class="table-card-header">
+                <span class="table-card-title"><i class="bi bi-signpost-split me-2 text-primary"></i>Letzte Probefahrten</span>
+            </div>
+            @if (ViewBag.LetzteProbefahrten != null && ((IEnumerable<Probefahrt>)ViewBag.LetzteProbefahrten).Any())
+            {
+                <div class="p-3">
+                    @foreach (Probefahrt p in (IEnumerable<Probefahrt>)ViewBag.LetzteProbefahrten)
+                    {
+                        <div class="activity-row">
+                            <div class="activity-dot activity-dot-info"></div>
+                            <div class="activity-body">
+                                <div class="activity-title">@p.IdKundeNavigation.Vorname @p.IdKundeNavigation.Nachname</div>
+                                <div class="activity-meta">@p.IdFahrzeugNavigation.Marke @p.IdFahrzeugNavigation.Modell</div>
+                            </div>
+                            <div class="activity-date">@p.Datum.ToString("dd.MM.yy")</div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state"><i class="bi bi-signpost-split"></i>Keine Probefahrten vorhanden</div>
+            }
+        </div>
+    </div>
 </div>

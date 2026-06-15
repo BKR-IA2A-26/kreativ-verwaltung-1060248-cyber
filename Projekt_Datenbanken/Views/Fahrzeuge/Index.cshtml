@@ -1,0 +1,315 @@
+@model IEnumerable<Projekt_Datenbanken.Models.Fahrzeug>
+
+@{
+    ViewData["Title"] = "Fahrzeugbestand";
+    int gesamtCount     = Model.Count();
+    int verfügbarCount  = Model.Count(f => f.Status == "Verfügbar");
+    int reserviertCount = Model.Count(f => f.Status == "Reserviert");
+    int verkauftCount   = Model.Count(f => f.Status == "Verkauft");
+}
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <div class="page-eyebrow"><i class="bi bi-car-front"></i> Fuhrparkverwaltung</div>
+        <h1>Fahrzeugbestand</h1>
+    </div>
+    <button class="btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-lg"></i> Neues Fahrzeug
+    </button>
+</div>
+
+<!-- Fleet Stats -->
+<div class="fleet-stats">
+    <div class="fleet-stat-card fs-total">
+        <div class="fs-icon"><i class="bi bi-collection-fill"></i></div>
+        <div>
+            <div class="fs-number">@gesamtCount</div>
+            <div class="fs-label">Gesamt</div>
+        </div>
+    </div>
+    <div class="fleet-stat-card fs-available">
+        <div class="fs-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div>
+            <div class="fs-number">@verfügbarCount</div>
+            <div class="fs-label">Verfügbar</div>
+        </div>
+    </div>
+    <div class="fleet-stat-card fs-reserved">
+        <div class="fs-icon"><i class="bi bi-clock-fill"></i></div>
+        <div>
+            <div class="fs-number">@reserviertCount</div>
+            <div class="fs-label">Reserviert</div>
+        </div>
+    </div>
+    <div class="fleet-stat-card fs-sold">
+        <div class="fs-icon"><i class="bi bi-bag-check-fill"></i></div>
+        <div>
+            <div class="fs-number">@verkauftCount</div>
+            <div class="fs-label">Verkauft</div>
+        </div>
+    </div>
+</div>
+
+<!-- Toolbar -->
+<div class="fleet-toolbar">
+    <div class="fleet-count">
+        @gesamtCount Fahrzeuge <span>im Bestand</span>
+    </div>
+    <form method="get" asp-action="Index" class="search-form">
+        <input type="text" name="searchString" class="form-control" placeholder="Marke oder Modell suchen…" />
+        <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+<!-- Vehicle Cards -->
+<div class="vehicles-grid">
+
+    @foreach (var item in Model)
+    {
+        string rawStatus = item.Status ?? "Verfügbar";
+        string statusKey = rawStatus.ToLower() switch
+        {
+            "verfügbar"  => "verfügbar",
+            "reserviert" => "reserviert",
+            "verkauft"   => "verkauft",
+            _            => "verfügbar"
+        };
+        string badgeClass  = $"badge-status badge-{statusKey}";
+        string headerClass = $"vc-header vc-header-{statusKey}";
+
+        string kmText = item.Kilometerstand.HasValue
+            ? item.Kilometerstand.Value.ToString("N0") + " km"
+            : "—";
+        string ezText = item.Erstzulassung.HasValue
+            ? item.Erstzulassung.Value.ToString()
+            : "—";
+
+        <div class="vehicle-card">
+
+            <div class="@headerClass">
+                <span class="vc-id">#@item.IdFahrzeug</span>
+                <div class="vc-icon"><i class="bi bi-car-front-fill"></i></div>
+                <div class="vc-brand">@item.Marke</div>
+                <div class="vc-model">@item.Modell</div>
+            </div>
+
+            <div class="vc-body">
+                <div class="vc-row">
+                    <span class="vc-row-label"><i class="bi bi-calendar3"></i> Erstzulassung</span>
+                    <span class="vc-row-val">@ezText</span>
+                </div>
+                <div class="vc-row">
+                    <span class="vc-row-label"><i class="bi bi-speedometer2"></i> Kilometerstand</span>
+                    <span class="vc-row-val">@kmText</span>
+                </div>
+                <div class="vc-row">
+                    <span class="vc-row-label"><i class="bi bi-tag-fill"></i> Preis</span>
+                    <span class="vc-row-val vc-price">@item.Preis.ToString("N0") €</span>
+                </div>
+            </div>
+
+            <div class="vc-footer">
+                <span class="@badgeClass">@rawStatus</span>
+                <div class="d-flex gap-2">
+                    <button class="btn-icon btn-view"
+                            data-bs-toggle="modal" data-bs-target="#detailsModal-@item.IdFahrzeug"
+                            title="Details"><i class="bi bi-eye"></i></button>
+                    <button class="btn-icon btn-edit"
+                            data-bs-toggle="modal" data-bs-target="#editModal-@item.IdFahrzeug"
+                            title="Bearbeiten"><i class="bi bi-pencil"></i></button>
+                    <button class="btn-icon btn-del"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal-@item.IdFahrzeug"
+                            title="Löschen"><i class="bi bi-trash"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Modal -->
+        <div class="modal fade" id="detailsModal-@item.IdFahrzeug" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-car-front-fill me-2 text-success"></i>@item.Marke @item.Modell
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-borderless mb-0">
+                            <tr><td class="text-muted" style="width:45%">ID</td>         <td class="fw-semibold">#@item.IdFahrzeug</td></tr>
+                            <tr><td class="text-muted">Marke</td>      <td class="fw-semibold">@item.Marke</td></tr>
+                            <tr><td class="text-muted">Modell</td>     <td class="fw-semibold">@item.Modell</td></tr>
+                            <tr><td class="text-muted">Erstzulassung</td><td>@ezText</td></tr>
+                            <tr><td class="text-muted">Kilometerstand</td><td>@kmText</td></tr>
+                            <tr><td class="text-muted">Preis</td>
+                                <td class="fw-bold vc-price">@item.Preis.ToString("N0") €</td></tr>
+                            <tr><td class="text-muted">Status</td>
+                                <td><span class="@badgeClass">@rawStatus</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editModal-@item.IdFahrzeug" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form asp-action="Edit" asp-route-id="@item.IdFahrzeug" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="IdFahrzeug" value="@item.IdFahrzeug" />
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Fahrzeug bearbeiten</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label">Marke</label>
+                                    <input type="text" name="Marke" class="form-control" value="@item.Marke" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Modell</label>
+                                    <input type="text" name="Modell" class="form-control" value="@item.Modell" required />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Hersteller</label>
+                                    <select name="IdHersteller" class="form-select">
+                                        @foreach (var h in (IEnumerable<Projekt_Datenbanken.Models.Hersteller>)ViewBag.Hersteller)
+                                        {
+                                            <option value="@h.IdHersteller" selected='@(item.IdHersteller == h.IdHersteller)'>@h.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Erstzulassung (Jahr)</label>
+                                    <input type="number" name="Erstzulassung" class="form-control" value="@item.Erstzulassung" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Kilometerstand</label>
+                                    <input type="number" name="Kilometerstand" class="form-control" value="@item.Kilometerstand" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Preis (€)</label>
+                                    <input type="number" name="Preis" class="form-control" value="@item.Preis" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Status</label>
+                                    <select name="Status" class="form-select">
+                                        <option value="Verfügbar"  selected='@(item.Status == "Verfügbar")'>Verfügbar</option>
+                                        <option value="Reserviert" selected='@(item.Status == "Reserviert")'>Reserviert</option>
+                                        <option value="Verkauft"   selected='@(item.Status == "Verkauft")'>Verkauft</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                            <button type="submit" class="btn btn-success btn-sm">Speichern</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Modal -->
+        <div class="modal fade" id="deleteModal-@item.IdFahrzeug" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <form asp-action="Delete" asp-route-id="@item.IdFahrzeug" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="modal-header border-0">
+                            <h5 class="modal-title text-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>Löschen?
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body pt-0">
+                            <p class="mb-0">
+                                <strong>@item.Marke @item.Modell</strong> wirklich unwiderruflich löschen?
+                            </p>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                            <button type="submit" class="btn btn-danger btn-sm">Löschen</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="vehicles-empty">
+            <i class="bi bi-car-front"></i>
+            <p>Keine Fahrzeuge gefunden.</p>
+            <button class="btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+                <i class="bi bi-plus-lg"></i> Erstes Fahrzeug hinzufügen
+            </button>
+        </div>
+    }
+
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Neues Fahrzeug anlegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Marke</label>
+                            <input type="text" name="Marke" class="form-control" placeholder="z.B. BMW" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Modell</label>
+                            <input type="text" name="Modell" class="form-control" placeholder="z.B. M3" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Hersteller</label>
+                            <select name="IdHersteller" class="form-select" required>
+                                <option value="">— Hersteller wählen —</option>
+                                @foreach (var h in (IEnumerable<Projekt_Datenbanken.Models.Hersteller>)ViewBag.Hersteller)
+                                {
+                                    <option value="@h.IdHersteller">@h.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Erstzulassung (Jahr)</label>
+                            <input type="number" name="Erstzulassung" class="form-control" placeholder="2023" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Kilometerstand</label>
+                            <input type="number" name="Kilometerstand" class="form-control" placeholder="45000" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Preis (€)</label>
+                            <input type="number" name="Preis" class="form-control" placeholder="65000" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Status</label>
+                            <select name="Status" class="form-select">
+                                <option value="Verfügbar">Verfügbar</option>
+                                <option value="Reserviert">Reserviert</option>
+                                <option value="Verkauft">Verkauft</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-success btn-sm">Anlegen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
 
 namespace Projekt_Datenbanken.Models;
 
@@ -29,8 +28,10 @@ public partial class CrmDbContext : DbContext
     public virtual DbSet<Probefahrt> Probefahrts { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseMySql("server=localhost;database=projekt_datenbanken;user=root", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.4.3-mysql"));
+    {
+        // Leer gelassen, da die Datenbankverbindung (SQL Server) 
+        // zentral und sauber in der Program.cs konfiguriert ist.
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +51,7 @@ public partial class CrmDbContext : DbContext
             entity.Property(e => e.Erstzulassung).HasColumnType("year");
             entity.Property(e => e.IdHersteller).HasColumnName("ID_Hersteller");
             entity.Property(e => e.Kilometerstand).HasDefaultValueSql("'0'");
+            entity.Property(e => e.Marke).HasMaxLength(100);
             entity.Property(e => e.Modell).HasMaxLength(100);
             entity.Property(e => e.Preis).HasPrecision(10, 2);
             entity.Property(e => e.Status)

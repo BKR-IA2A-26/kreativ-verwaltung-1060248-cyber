@@ -1,0 +1,152 @@
+@model IEnumerable<Projekt_Datenbanken.Models.Mitarbeiter>
+@{ ViewData["Title"] = "Mitarbeiter"; }
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-person-badge me-2 text-info"></i>Mitarbeiter</h1>
+        <p>Mitarbeiterstammdaten verwalten</p>
+    </div>
+    <button class="btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-lg"></i> Neuer Mitarbeiter
+    </button>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <span class="table-card-title">@Model.Count() Mitarbeiter</span>
+        <form method="get" asp-action="Index" class="search-form">
+            <input type="text" name="searchString" class="form-control" placeholder="Name oder Rolle suchen…" />
+            <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nachname</th>
+                    <th>Vorname</th>
+                    <th>Rolle</th>
+                    <th class="text-end">Aktionen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-person-badge"></i>Keine Mitarbeiter vorhanden</div></td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted">#@item.IdMitarbeiter</td>
+                        <td class="fw-semibold">@item.Nachname</td>
+                        <td>@item.Vorname</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.Rolle))
+                            {
+                                <span class="badge-role">@item.Rolle</span>
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#editModal-@item.IdMitarbeiter"><i class="bi bi-pencil"></i></button>
+                                <button class="btn-icon btn-del" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.IdMitarbeiter"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="editModal-@item.IdMitarbeiter" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form asp-action="Edit" asp-route-id="@item.IdMitarbeiter" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="IdMitarbeiter" value="@item.IdMitarbeiter" />
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Mitarbeiter bearbeiten</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-6">
+                                                <label class="form-label">Vorname</label>
+                                                <input type="text" name="Vorname" class="form-control" value="@item.Vorname" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Nachname</label>
+                                                <input type="text" name="Nachname" class="form-control" value="@item.Nachname" required />
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Rolle</label>
+                                                <input type="text" name="Rolle" class="form-control" value="@item.Rolle" placeholder="z.B. Verkäufer" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-success btn-sm">Speichern</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="deleteModal-@item.IdMitarbeiter" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <form asp-action="Delete" asp-route-id="@item.IdMitarbeiter" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <div class="modal-header border-0">
+                                        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Löschen?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body pt-0">
+                                        <p class="mb-0">Mitarbeiter <strong>@item.Vorname @item.Nachname</strong> wirklich löschen?</p>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-danger btn-sm">Löschen</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Neuen Mitarbeiter anlegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Vorname</label>
+                            <input type="text" name="Vorname" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Nachname</label>
+                            <input type="text" name="Nachname" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Rolle</label>
+                            <input type="text" name="Rolle" class="form-control" placeholder="z.B. Verkäufer, Mechaniker, Leitung" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-success btn-sm">Anlegen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

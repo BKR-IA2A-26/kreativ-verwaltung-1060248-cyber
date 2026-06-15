@@ -1,0 +1,25 @@
+﻿@model Projekt_Datenbanken.Models.Fahrzeug
+
+@{
+    ViewData["Title"] = "Fahrzeug löschen";
+}
+
+<div class="container mt-4">
+    <h2>Fahrzeug löschen</h2>
+    <div class="alert alert-danger mt-4 shadow-sm" style="max-width: 500px;">
+        <h4 class="alert-heading">Achtung!</h4>
+        <p>Bist du sicher, dass du dieses Fahrzeug endgültig aus der Datenbank löschen möchtest?</p>
+        <hr />
+        <ul class="list-unstyled">
+            <li><strong>Modell:</strong> @Model.Modell</li>
+            <li><strong>Kilometerstand:</strong> @Model.Kilometerstand km</li>
+            <li><strong>Preis:</strong> @Model.Preis.ToString("C")</li>
+        </ul>
+
+        <form asp-action="Delete" class="mt-4">
+            <input type="hidden" asp-for="IdFahrzeug" />
+            <button type="submit" class="btn btn-danger">Ja, endgültig löschen</button>
+            <a asp-action="Index" class="btn btn-secondary">Abbrechen</a>
+        </form>
+    </div>
+</div>

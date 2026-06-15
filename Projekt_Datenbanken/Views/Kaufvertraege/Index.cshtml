@@ -1,0 +1,200 @@
+@model IEnumerable<Projekt_Datenbanken.Models.Kaufvertrag>
+@using Projekt_Datenbanken.Models
+@{ ViewData["Title"] = "Kaufverträge"; }
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-file-earmark-text me-2 text-warning"></i>Kaufverträge</h1>
+        <p>Fahrzeugverkäufe und Vertragsabschlüsse</p>
+    </div>
+    <button class="btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-lg"></i> Neuer Vertrag
+    </button>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <span class="table-card-title">@Model.Count() Verträge</span>
+        <form method="get" asp-action="Index" class="search-form">
+            <input type="text" name="searchString" class="form-control" placeholder="Kunde oder Fahrzeug suchen…" />
+            <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kunde</th>
+                    <th>Fahrzeug</th>
+                    <th>Mitarbeiter</th>
+                    <th>Kaufdatum</th>
+                    <th>Endpreis</th>
+                    <th class="text-end">Aktionen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7"><div class="empty-state"><i class="bi bi-file-earmark"></i>Keine Verträge vorhanden</div></td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted">#@item.IdVertrag</td>
+                        <td class="fw-semibold">@item.IdKundeNavigation.Vorname @item.IdKundeNavigation.Nachname</td>
+                        <td>@item.IdFahrzeugNavigation.Marke @item.IdFahrzeugNavigation.Modell</td>
+                        <td>@item.IdMitarbeiterNavigation.Vorname @item.IdMitarbeiterNavigation.Nachname</td>
+                        <td>@item.Kaufdatum.ToString("dd.MM.yyyy")</td>
+                        <td class="fw-semibold text-success">@item.Endpreis.ToString("N0") €</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#editModal-@item.IdVertrag"><i class="bi bi-pencil"></i></button>
+                                <button class="btn-icon btn-del" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.IdVertrag"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="editModal-@item.IdVertrag" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form asp-action="Edit" asp-route-id="@item.IdVertrag" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="IdVertrag" value="@item.IdVertrag" />
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Vertrag #@item.IdVertrag bearbeiten</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <label class="form-label">Kunde</label>
+                                                <select name="IdKunde" class="form-select" required>
+                                                    @foreach (Kunde k in (IEnumerable<Kunde>)ViewBag.Kunden)
+                                                    {
+                                                        <option value="@k.IdKunde" selected='@(item.IdKunde == k.IdKunde)'>@k.Nachname, @k.Vorname</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Fahrzeug</label>
+                                                <select name="IdFahrzeug" class="form-select" required>
+                                                    @foreach (Fahrzeug f in (IEnumerable<Fahrzeug>)ViewBag.Fahrzeuge)
+                                                    {
+                                                        <option value="@f.IdFahrzeug" selected='@(item.IdFahrzeug == f.IdFahrzeug)'>@f.Marke @f.Modell (@f.Erstzulassung)</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Mitarbeiter</label>
+                                                <select name="IdMitarbeiter" class="form-select" required>
+                                                    @foreach (Mitarbeiter m in (IEnumerable<Mitarbeiter>)ViewBag.Mitarbeiter)
+                                                    {
+                                                        <option value="@m.IdMitarbeiter" selected='@(item.IdMitarbeiter == m.IdMitarbeiter)'>@m.Nachname, @m.Vorname</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Kaufdatum</label>
+                                                <input type="date" name="Kaufdatum" class="form-control" value="@item.Kaufdatum.ToString("yyyy-MM-dd")" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Endpreis (€)</label>
+                                                <input type="number" name="Endpreis" class="form-control" value="@item.Endpreis" step="0.01" required />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-success btn-sm">Speichern</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="deleteModal-@item.IdVertrag" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <form asp-action="Delete" asp-route-id="@item.IdVertrag" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <div class="modal-header border-0">
+                                        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Löschen?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body pt-0">
+                                        <p class="mb-0">Vertrag #<strong>@item.IdVertrag</strong> wirklich löschen?</p>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-danger btn-sm">Löschen</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i>Neuen Kaufvertrag anlegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Kunde</label>
+                            <select name="IdKunde" class="form-select" required>
+                                <option value="">— Kunde wählen —</option>
+                                @foreach (Kunde k in (IEnumerable<Kunde>)ViewBag.Kunden)
+                                {
+                                    <option value="@k.IdKunde">@k.Nachname, @k.Vorname</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Fahrzeug</label>
+                            <select name="IdFahrzeug" class="form-select" required>
+                                <option value="">— Fahrzeug wählen —</option>
+                                @foreach (Fahrzeug f in (IEnumerable<Fahrzeug>)ViewBag.Fahrzeuge)
+                                {
+                                    <option value="@f.IdFahrzeug">@f.Marke @f.Modell (@f.Erstzulassung) — @f.Status</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Mitarbeiter</label>
+                            <select name="IdMitarbeiter" class="form-select" required>
+                                <option value="">— Mitarbeiter wählen —</option>
+                                @foreach (Mitarbeiter m in (IEnumerable<Mitarbeiter>)ViewBag.Mitarbeiter)
+                                {
+                                    <option value="@m.IdMitarbeiter">@m.Nachname, @m.Vorname</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Kaufdatum</label>
+                            <input type="date" name="Kaufdatum" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Endpreis (€)</label>
+                            <input type="number" name="Endpreis" class="form-control" placeholder="45000" step="0.01" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-success btn-sm">Vertrag anlegen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

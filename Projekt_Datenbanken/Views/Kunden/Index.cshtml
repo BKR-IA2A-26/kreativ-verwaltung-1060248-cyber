@@ -1,0 +1,159 @@
+@model IEnumerable<Projekt_Datenbanken.Models.Kunde>
+@{ ViewData["Title"] = "Kunden"; }
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-people me-2 text-primary"></i>Kunden</h1>
+        <p>Kundenstammdaten verwalten</p>
+    </div>
+    <button class="btn-add" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-lg"></i> Neuer Kunde
+    </button>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <span class="table-card-title">@Model.Count() Kunden</span>
+        <form method="get" asp-action="Index" class="search-form">
+            <input type="text" name="searchString" class="form-control" placeholder="Name oder E-Mail suchen…" />
+            <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nachname</th>
+                    <th>Vorname</th>
+                    <th>E-Mail</th>
+                    <th>Telefon</th>
+                    <th class="text-end">Aktionen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6"><div class="empty-state"><i class="bi bi-people"></i>Keine Kunden vorhanden</div></td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted">#@item.IdKunde</td>
+                        <td class="fw-semibold">@item.Nachname</td>
+                        <td>@item.Vorname</td>
+                        <td>@(item.Email ?? "—")</td>
+                        <td>@(item.Telefon ?? "—")</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#editModal-@item.IdKunde" title="Bearbeiten"><i class="bi bi-pencil"></i></button>
+                                <button class="btn-icon btn-del" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.IdKunde" title="Löschen"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Edit Modal -->
+                    <div class="modal fade" id="editModal-@item.IdKunde" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form asp-action="Edit" asp-route-id="@item.IdKunde" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="IdKunde" value="@item.IdKunde" />
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Kunde bearbeiten</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-6">
+                                                <label class="form-label">Vorname</label>
+                                                <input type="text" name="Vorname" class="form-control" value="@item.Vorname" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Nachname</label>
+                                                <input type="text" name="Nachname" class="form-control" value="@item.Nachname" required />
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">E-Mail</label>
+                                                <input type="email" name="Email" class="form-control" value="@item.Email" />
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Telefon</label>
+                                                <input type="text" name="Telefon" class="form-control" value="@item.Telefon" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-success btn-sm">Speichern</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delete Modal -->
+                    <div class="modal fade" id="deleteModal-@item.IdKunde" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <form asp-action="Delete" asp-route-id="@item.IdKunde" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <div class="modal-header border-0">
+                                        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Löschen?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body pt-0">
+                                        <p class="mb-0">Kunde <strong>@item.Vorname @item.Nachname</strong> wirklich löschen?</p>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                                        <button type="submit" class="btn btn-danger btn-sm">Löschen</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Neuen Kunden anlegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Vorname</label>
+                            <input type="text" name="Vorname" class="form-control" placeholder="Max" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Nachname</label>
+                            <input type="text" name="Nachname" class="form-control" placeholder="Mustermann" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">E-Mail</label>
+                            <input type="email" name="Email" class="form-control" placeholder="max@beispiel.de" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Telefon</label>
+                            <input type="text" name="Telefon" class="form-control" placeholder="+49 …" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-success btn-sm">Anlegen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

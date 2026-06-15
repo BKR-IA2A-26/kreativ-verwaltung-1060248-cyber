@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Projekt_Datenbanken</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        #sidebar {
+            min-width: 260px;
+            max-width: 260px;
+            background: #1e2530;
+            color: #fff;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+            #sidebar .sidebar-header {
+                padding: 20px;
+                background: #171d25;
+            }
+
+            #sidebar ul p {
+                color: #fff;
+                padding: 10px;
+            }
+
+            #sidebar ul li a {
+                padding: 12px 20px;
+                font-size: 1.05em;
+                display: block;
+                color: #a3b1c2;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+                #sidebar ul li a:hover {
+                    color: #fff;
+                    background: #28313f;
+                }
+
+            #sidebar ul li.active > a {
+                color: #fff;
+                background: #2b3544;
+                border-left: 4px solid #28a745;
+            }
+
+        #content {
+            width: 100%;
+            padding: 20px 40px;
+            min-height: 100vh;
+        }
+
+        .top-navbar {
+            background: #fff;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e1e6eb;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h4 class="mb-0 fw-bold">Projekt_Datenbanken</h4>
+                <small class="text-muted">CRM System</small>
+            </div>
+
+            <ul class="list-unstyled components mt-4">
+                <li>
+                    <a href="#"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                </li>
+                <li class="active">
+                    <a asp-controller="Fahrzeuge" asp-action="Index"><i class="bi bi-car-front"></i> Fahrzeuge</a>
+                </li>
+                <li>
+                    <a href="#"><i class="bi bi-people"></i> Kunden</a>
+                </li>
+                <li>
+                    <a href="#"><i class="bi bi-person-badge"></i> Mitarbeiter</a>
+                </li>
+                <li>
+                    <a href="#"><i class="bi bi-file-earmark-text"></i> Verträge</a>
+                </li>
+                <li>
+                    <a href="#"><i class="bi bi-buildings"></i> Hersteller</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            <div class="top-navbar shadow-sm">
+                <h5 class="mb-0 fw-bold text-secondary">Projekt_Datenbanken</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-semibold">Admin</span>
+                    <i class="bi bi-person-circle fs-4 text-secondary"></i>
+                </div>
+            </div>
+
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</body>
+</html>
